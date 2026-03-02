@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Service\NotificacionUsuario;
+use Psr\Log\LoggerInterface;
 use App\Entity\Usuario;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,7 +17,9 @@ final class AuthController extends AbstractController
 {
     public function __construct(
         private readonly UserPasswordHasherInterface $passwordHasher,
-        private readonly EntityManagerInterface $entityManager
+        private readonly EntityManagerInterface $entityManager,
+        private readonly NotificacionUsuario $notificacionUsuario,
+        private readonly LoggerInterface $logger
     ) {
     }
 
@@ -37,6 +41,21 @@ final class AuthController extends AbstractController
 
         $this->entityManager->persist($usuario);
         $this->entityManager->flush();
+
+        // Intentamos enviar el correo de bienvenida
+        try {
+            if (!$this->notificacionUsuario->enviarBienvenida($usuario)) {
+                $this->logger->warning('No se pudo enviar la bienvenida tras el registro.', [
+                    'usuarioId' => $usuario->getId(),
+                    'email' => $usuario->getEmail(),
+                ]);
+            }
+        } catch (\Throwable $exception) {
+            $this->logger->error('Fallo inesperado al enviar la bienvenida.', [
+                'usuarioId' => $usuario->getId(),
+                'exception' => $exception,
+            ]);
+        }
 
         return $this->json(['message' => 'Usuario registrado correctamente']);
     }
