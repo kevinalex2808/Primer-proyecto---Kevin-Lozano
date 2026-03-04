@@ -8,5 +8,7 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  title = 'angular-frontend';
+  title = 'Pronto ganarás tu primer millón';
+  subtitulo = '¡Haz clic aquí para reclamarlo!';
+  descripcion = 'La disciplina, la constancia y el aprendizaje, son la clave del exito, nada es facíl!.';
 }
