@@ -1,0 +1,14 @@
+<!-- src/app/shared/components/page-title/page-title.component.html -->
+<header class="space-y-2 text-center sm:text-left">
+  <!-- Título principal -->
+  <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+    {{ title }}
+  </h1>
+  
+  <!-- Subtítulo (solo se muestra si existe) -->
+  @if (subtitle) {
+    <p class="text-lg leading-8 text-gray-600">
+      {{ subtitle }}
+    </p>
+  }
+</header>
