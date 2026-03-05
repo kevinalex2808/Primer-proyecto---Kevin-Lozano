@@ -1,0 +1,43 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4 p-4 border rounded-lg bg-gray-50">
+  
+  <div>
+    <label class="block text-sm font-medium">Título</label>
+    <input
+      type="text"
+      formControlName="titulo"
+      class="mt-1 w-full rounded border px-3 py-2"
+    />
+    <p *ngIf="form.get('titulo')?.hasError('required') && form.get('titulo')?.touched" class="text-red-500 text-xs">
+      El título es obligatorio.
+    </p>
+    <p *ngIf="form.get('titulo')?.hasError('minlength') && form.get('titulo')?.touched" class="text-red-500 text-xs">
+      Mínimo 3 caracteres.
+    </p>
+  </div>
+
+  <div>
+    <label class="mt-4 block text-sm font-medium">Descripción</label>
+    <textarea formControlName="descripcion" rows="3" class="mt-1 w-full rounded border px-3 py-2"></textarea>
+  </div>
+
+  <div>
+    <label class="mt-4 block text-sm font-medium">Estado</label>
+    <select formControlName="estado" class="mt-1 w-full rounded border px-3 py-2">
+      <option value="pendiente">Pendiente</option>
+      <option value="en progreso">En progreso</option>
+      <option value="completada">Completada</option>
+    </select>
+  </div>
+
+  <div>
+    <label class="mt-4 block text-sm font-medium">Fecha límite</label>
+    <input type="date" formControlName="fechaLimite" class="mt-1 w-full rounded border px-3 py-2" />
+  </div>
+
+  <button 
+    type="submit" 
+    [disabled]="form.invalid"
+    class="mt-6 w-full rounded-md bg-blue-600 px-4 py-2 text-white disabled:bg-gray-400">
+    Guardar
+  </button>
+</form>

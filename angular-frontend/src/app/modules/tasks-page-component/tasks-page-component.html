@@ -10,9 +10,11 @@
     class="mb-8 block">
   </app-page-title>
 
-  <button class="mb-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 sm:w-auto transition-colors">
-    Crear Tarea
-  </button>
+  <section class="mb-10">
+    <app-task-form-component
+      (submitted)="onTaskSubmitted($event)">
+    </app-task-form-component>
+  </section>
 
   <div class="mb-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
     <p class="text-blue-700 font-medium">
@@ -20,7 +22,7 @@
     </p>
   </div>
 
-  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 flex-grow">
     <div *ngFor="let task of tasks" 
          [class]="task.priority === 'alta' ? 'rounded-lg border-2 border-red-500 p-4 shadow-md bg-red-50' : 'rounded-lg border border-gray-200 p-4 shadow-sm bg-white'"
          class="transition-all hover:shadow-md">
