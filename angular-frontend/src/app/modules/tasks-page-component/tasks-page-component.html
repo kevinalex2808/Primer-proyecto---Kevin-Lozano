@@ -1,4 +1,4 @@
-<main class="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16 py-8 min-h-screen flex flex-col">
+<main class="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16 py-6 flex flex-col">
   
   <div class="mb-6 lg:hidden">
     <app-back-to-landing-button class="inline-flex min-h-[44px] items-center"></app-back-to-landing-button>
@@ -22,32 +22,33 @@
     </p>
   </div>
 
-  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 flex-grow">
+  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 items-start mb-10">
+    
     <div *ngFor="let task of tasks" 
          [class]="task.priority === 'alta' ? 'rounded-lg border-2 border-red-500 p-4 shadow-md bg-red-50' : 'rounded-lg border border-gray-200 p-4 shadow-sm bg-white'"
-         class="transition-all hover:shadow-md">
+         class="transition-all hover:shadow-md h-fit">
       
       <div class="flex justify-between items-start">
         <h3 class="text-lg font-semibold text-gray-900">{{ task.title }}</h3>
         @if (task.priority === 'alta') {
           <span class="bg-red-600 text-white text-[10px] uppercase px-2 py-0.5 rounded-full font-bold">Urgente</span>
-        }
+        } 
       </div>
       
-      <p class="mt-2">
+      <p class="mt-2 text-sm">
         Estado: 
-        <span [class]="task.status === 'completada' ? 'text-green-600' : task.status === 'en progreso' ? 'text-blue-600' : 'text-yellow-600'">
+        <span [class]="task.status === 'completada' ? 'text-green-600' : task.status === 'en progreso' ? 'text-blue-600' : 'text-yellow-600'" class="font-medium">
           {{ task.status }}
         </span>
       </p>
       
       @if (task.dueDate) {
-        <p class="mt-1 text-sm text-gray-600">Fecha límite: {{ task.dueDate }}</p>
-      }
+        <p class="mt-1 text-xs text-gray-500 italic">Fecha límite: {{ task.dueDate }}</p>
+      } 
     </div>
   </div>
 
-  <div class="mt-auto pt-12">
+  <div class="pt-8 border-t border-gray-100">
     <app-footer></app-footer>
   </div>
 

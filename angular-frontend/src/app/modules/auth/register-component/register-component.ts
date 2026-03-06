@@ -1,0 +1,40 @@
+import { Component, OnInit } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router'; // 👈 Añadido RouterModule
+import { CommonModule } from '@angular/common'; // 👈 Añadido CommonModule
+import { AuthService } from '../../../shared/services/auth-service';
+
+@Component({
+  selector: 'app-register',
+  standalone: true,
+  // IMPORTANTE: Deben estar estos tres aquí para que funcione todo
+  imports: [ReactiveFormsModule, RouterModule, CommonModule], 
+  templateUrl: './register-component.html',
+})
+export class RegisterComponent implements OnInit {
+  form!: FormGroup;
+  loading = false;
+
+  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {}
+
+  ngOnInit(): void {
+    this.form = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      nombre: [''],
+    });
+  }
+
+  onSubmit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.loading = true;
+    
+    this.auth.register(this.form.getRawValue() as any).subscribe({
+      next: () => this.router.navigateByUrl('/login'),
+      error: () => (this.loading = false),
+    });
+  }
+}
