@@ -10,43 +10,19 @@
     class="mb-8 block">
   </app-page-title>
 
-  <section class="mb-10">
+<section class="mb-10">
     <app-task-form-component
       (submitted)="onTaskSubmitted($event)">
     </app-task-form-component>
   </section>
 
-  <div class="mb-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
-    <p class="text-blue-700 font-medium">
-      Tienes <span class="font-bold text-xl">{{ pendingTasksCount }}</span> tareas pendientes por terminar.
-    </p>
-  </div>
+  <section class="mb-6">
+    <app-task-filters (apply)="onFiltersApply($event)"></app-task-filters>
+  </section>
 
-  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 items-start mb-10">
-    
-    <div *ngFor="let task of tasks" 
-         [class]="task.priority === 'alta' ? 'rounded-lg border-2 border-red-500 p-4 shadow-md bg-red-50' : 'rounded-lg border border-gray-200 p-4 shadow-sm bg-white'"
-         class="transition-all hover:shadow-md h-fit">
-      
-      <div class="flex justify-between items-start">
-        <h3 class="text-lg font-semibold text-gray-900">{{ task.title }}</h3>
-        @if (task.priority === 'alta') {
-          <span class="bg-red-600 text-white text-[10px] uppercase px-2 py-0.5 rounded-full font-bold">Urgente</span>
-        } 
-      </div>
-      
-      <p class="mt-2 text-sm">
-        Estado: 
-        <span [class]="task.status === 'completada' ? 'text-green-600' : task.status === 'en progreso' ? 'text-blue-600' : 'text-yellow-600'" class="font-medium">
-          {{ task.status }}
-        </span>
-      </p>
-      
-      @if (task.dueDate) {
-        <p class="mt-1 text-xs text-gray-500 italic">Fecha límite: {{ task.dueDate }}</p>
-      } 
-    </div>
-  </div>
+  <section class="mb-10">
+    <app-task-list></app-task-list>
+  </section>
 
   <div class="pt-8 border-t border-gray-100">
     <app-footer></app-footer>
