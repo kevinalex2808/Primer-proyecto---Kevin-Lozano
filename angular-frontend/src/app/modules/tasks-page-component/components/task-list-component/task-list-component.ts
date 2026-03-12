@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BehaviorSubject, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
-// Importamos tu servicio y las interfaces
 import { TaskApiService } from '../../../../shared/services/task-api';
 import { Task, TaskFilters } from '../../../../shared/interfaces/tasks';
+import { ToastService } from '../../../../shared/services/toast';
 
 @Component({
   selector: 'app-task-list',
@@ -13,38 +13,63 @@ import { Task, TaskFilters } from '../../../../shared/interfaces/tasks';
   templateUrl: './task-list-component.html',
 })
 export class TaskListComponent implements OnInit {
-  // 1. Nuestros "altavoces" para controlar la pantalla
+  // 1. Inyectamos los servicios
+  private readonly api = inject(TaskApiService);
+  private readonly toast = inject(ToastService);
+
+  // 2. Evento para avisar al componente padre que queremos editar
+  @Output() editRequested = new EventEmitter<Task>();
+
+  // 3. Altavoces de estado
   loading$ = new BehaviorSubject<boolean>(false);
   error$ = new BehaviorSubject<string | null>(null);
   
   private tasksSubject = new BehaviorSubject<Task[]>([]);
-  tasks$ = this.tasksSubject.asObservable(); // La lista de tareas que leerá el HTML
-
-  constructor(private readonly api: TaskApiService) {}
+  tasks$ = this.tasksSubject.asObservable();
 
   ngOnInit(): void {
-    this.loadTasks(); // Al nacer el componente, pide las tareas
+    this.loadTasks();
   }
 
   loadTasks(filters?: TaskFilters): void {
-    this.loading$.next(true); // Encendemos el mensaje de "Cargando..."
-    this.error$.next(null);   // Limpiamos cualquier error viejo
+    this.loading$.next(true);
+    this.error$.next(null);
 
     this.api
       .getTasks(filters)
       .pipe(
-        // finalize: Se ejecuta SIEMPRE al terminar, haya ido bien o mal
         finalize(() => this.loading$.next(false)),
-        
-        // catchError: Si el servidor falla (ej. se cae internet o el token caduca)
         catchError((err) => {
           const msg = err?.error?.message || 'Error al cargar tareas';
-          this.error$.next(msg); // Avisamos del error al HTML
-          this.tasksSubject.next([]); // Vaciamos la lista
-          return of([]); // Devolvemos un array vacío para que Angular no colapse
+          this.error$.next(msg);
+          this.tasksSubject.next([]);
+          return of([]);
         })
       )
-      // subscribe: Si todo va bien, guardamos las tareas en nuestro altavoz
       .subscribe((tasks) => this.tasksSubject.next(tasks));
+  }
+
+  // 🗑️ MÉTODO PARA BORRAR
+  onDelete(id: number): void {
+    // Usamos una confirmación sencilla antes de borrar
+    if (confirm('¿Estás seguro de que deseas eliminar esta tarea?')) {
+      this.api.deleteTask(id).subscribe({
+        next: () => {
+          this.toast.success('Tarea eliminada correctamente');
+          this.loadTasks(); // Recargamos la lista para que desaparezca la tarjeta
+        },
+        error: () => {
+          this.toast.error('No se pudo eliminar la tarea');
+        }
+      });
+    }
+  }
+
+  // ✏️ MÉTODO PARA EDITAR
+  onEdit(task: Task): void {
+    // Enviamos la tarea al componente padre (TasksPageComponent)
+    this.editRequested.emit(task);
+    // Opcional: un pequeño aviso de que se ha seleccionado
+    this.toast.info('Editando: ' + task.titulo);
   }
 }

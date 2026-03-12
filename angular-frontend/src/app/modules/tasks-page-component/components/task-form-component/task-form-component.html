@@ -1,43 +1,49 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4 p-4 border rounded-lg bg-gray-50">
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-2 gap-5 transition-colors">
   
-  <div>
-    <label class="block text-sm font-medium">Título</label>
+  <div class="col-span-1 md:col-span-2">
+    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Título de la tarea</label>
     <input
       type="text"
       formControlName="titulo"
-      class="mt-1 w-full rounded border px-3 py-2"
+      placeholder="Ej: Revisar informes de ventas"
+      class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded text-slate-800 dark:text-white focus:ring-2 focus:ring-slate-600/20 dark:focus:ring-teal-500/20 focus:border-slate-600 dark:focus:border-teal-500 focus:outline-none transition-all"
     />
-    <p *ngIf="form.get('titulo')?.hasError('required') && form.get('titulo')?.touched" class="text-red-500 text-xs">
+    <p *ngIf="form.get('titulo')?.hasError('required') && form.get('titulo')?.touched" class="text-red-500 text-[10px] font-bold mt-1 ml-1 uppercase">
       El título es obligatorio.
     </p>
-    <p *ngIf="form.get('titulo')?.hasError('minlength') && form.get('titulo')?.touched" class="text-red-500 text-xs">
-      Mínimo 3 caracteres.
-    </p>
   </div>
 
-  <div>
-    <label class="mt-4 block text-sm font-medium">Descripción</label>
-    <textarea formControlName="descripcion" rows="3" class="mt-1 w-full rounded border px-3 py-2"></textarea>
+  <div class="col-span-1 md:col-span-2">
+    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Descripción</label>
+    <textarea 
+      formControlName="descripcion" 
+      rows="2" 
+      placeholder="Detalles adicionales..."
+      class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded text-slate-800 dark:text-white focus:ring-2 focus:ring-slate-600/20 dark:focus:ring-teal-500/20 focus:border-slate-600 dark:focus:border-teal-500 focus:outline-none transition-all"></textarea>
   </div>
 
-  <div>
-    <label class="mt-4 block text-sm font-medium">Estado</label>
-    <select formControlName="estado" class="mt-1 w-full rounded border px-3 py-2">
-      <option value="pendiente">Pendiente</option>
-      <option value="en progreso">En progreso</option>
-      <option value="completada">Completada</option>
+  <div class="col-span-1">
+    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Estado inicial</label>
+    <select formControlName="estado" 
+            class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded text-slate-800 dark:text-white focus:ring-2 focus:ring-slate-600/20 focus:border-slate-600 dark:focus:border-teal-500 focus:outline-none transition-all appearance-none cursor-pointer">
+      <option value="pendiente">⏱ Pendiente</option>
+      <option value="en progreso">↻ En progreso</option>
+      <option value="completada">✔ Completada</option>
     </select>
   </div>
 
-  <div>
-    <label class="mt-4 block text-sm font-medium">Fecha límite</label>
-    <input type="date" formControlName="fechaLimite" class="mt-1 w-full rounded border px-3 py-2" />
+  <div class="col-span-1">
+    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Fecha límite</label>
+    <input type="date" formControlName="fechaLimite" 
+           class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded text-slate-800 dark:text-white focus:ring-2 focus:ring-slate-600/20 focus:border-slate-600 dark:focus:border-teal-500 focus:outline-none transition-all" />
   </div>
 
-  <button 
-    type="submit" 
-    [disabled]="form.invalid"
-    class="mt-6 w-full rounded-md bg-blue-600 px-4 py-2 text-white disabled:bg-gray-400">
-    Guardar
-  </button>
+  <div class="col-span-1 md:col-span-2 pt-2">
+    <button 
+      type="submit" 
+      [disabled]="form.invalid"
+      class="w-full bg-slate-800 dark:bg-teal-600 hover:bg-slate-900 dark:hover:bg-teal-500 text-white font-bold py-3 px-4 rounded shadow-md disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 transition-all transform active:scale-95">
+      Guardar Tarea
+    </button>
+  </div>
 </form>

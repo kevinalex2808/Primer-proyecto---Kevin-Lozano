@@ -1,108 +1,106 @@
-<section class="p-4 md:p-8 bg-slate-50 min-h-screen">
+<section class="p-4 md:p-8 bg-slate-50 dark:bg-slate-900 min-h-screen transition-colors duration-300">
   <div class="max-w-6xl mx-auto space-y-6">
     
-    <div class="bg-white p-6 rounded-lg shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-4 border-slate-800 gap-4">
+    <div class="bg-white dark:bg-slate-800 p-6 rounded-lg shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-4 border-slate-800 dark:border-teal-600 gap-4 transition-colors">
       <div>
-        <h1 class="text-2xl md:text-3xl font-bold text-slate-800 mb-1">Panel de Administración</h1>
-        <p class="text-base text-slate-500 font-light">Gestión de usuarios y permisos del sistema</p>
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-800 dark:text-white mb-1">Panel de Administración</h1>
+        <p class="text-base text-slate-500 dark:text-slate-400 font-light">Gestión de usuarios y permisos del sistema</p>
       </div>
-      <div class="bg-slate-50 text-slate-700 border border-slate-200 p-4 rounded-md text-left sm:text-right shadow-sm w-full sm:w-auto">
-        <p class="text-sm uppercase tracking-wider text-slate-400 font-bold">Usuario Activo</p>
-        <p class="font-mono text-slate-800 break-all text-sm md:text-base">{{ store.user()?.email }}</p>
-        <p class="text-xs font-semibold px-2 py-0.5 bg-slate-200 rounded-full inline-block mt-1">
-          {{ store.user()?.roles?.join(' | ') }}
-        </p>
+      
+      <div class="bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 p-4 rounded-md text-left sm:text-right shadow-sm w-full sm:w-auto">
+        <p class="text-sm uppercase tracking-wider text-slate-400 dark:text-slate-500 font-bold">Usuario Activo</p>
+        <p class="font-mono text-slate-800 dark:text-teal-400 break-all text-sm md:text-base">{{ store.user()?.email }}</p>
+        <div class="flex items-center sm:justify-end gap-2 mt-2">
+          <p class="text-[10px] font-semibold px-2 py-0.5 bg-slate-200 dark:bg-slate-700 rounded-full inline-block">
+            {{ store.user()?.roles?.join(' | ') }}
+          </p>
+          <button (click)="logout()" class="text-[10px] font-bold px-2 py-0.5 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 hover:bg-red-600 hover:text-white rounded-md transition-colors shadow-sm">
+            Cerrar sesión
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
-      <h2 class="text-xl font-semibold mb-6 text-slate-800 flex items-center gap-2">
+    <div class="bg-white dark:bg-slate-800 p-6 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 transition-colors">
+      <h2 class="text-xl font-semibold mb-6 text-slate-800 dark:text-white flex items-center gap-2">
         <span class="w-1.5 h-6 bg-teal-600 rounded-full"></span>
         Registrar Nuevo Usuario
       </h2>
       
       <form [formGroup]="newUserForm" (ngSubmit)="crearUsuario()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 items-end">
         <div class="col-span-1">
-          <label class="block text-xs font-bold uppercase text-slate-500 mb-1 ml-1">Nombre</label>
+          <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Nombre</label>
           <input type="text" formControlName="nombre" 
-                 class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 focus:outline-none transition-all" 
+                 class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white rounded focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 focus:outline-none transition-all" 
                  placeholder="Nombre completo">
         </div>
         <div class="col-span-1">
-          <label class="block text-xs font-bold uppercase text-slate-500 mb-1 ml-1">Email</label>
-          <input type="email" formControlName="email" 
-                 class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 focus:outline-none transition-all" 
-                 placeholder="correo@ejemplo.com">
+          <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Email</label>
+          <input type="email" formControlName="email" class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white rounded focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 focus:outline-none transition-all" placeholder="correo@ejemplo.com">
         </div>
         <div class="col-span-1">
-          <label class="block text-xs font-bold uppercase text-slate-500 mb-1 ml-1">Contraseña</label>
-          <input type="password" formControlName="password" 
-                 class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 focus:outline-none transition-all" 
-                 placeholder="******">
+          <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Contraseña</label>
+          <input type="password" formControlName="password" class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white rounded focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 focus:outline-none transition-all" placeholder="******">
         </div>
         <div class="col-span-1">
-          <label class="block text-xs font-bold uppercase text-slate-500 mb-1 ml-1">Rol</label>
-          <select formControlName="role" 
-                  class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 focus:outline-none transition-all appearance-none cursor-pointer">
+          <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Rol</label>
+          <select formControlName="role" class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white rounded focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 focus:outline-none transition-all appearance-none cursor-pointer">
             <option value="ROLE_USER">Usuario Estándar</option>
             <option value="ROLE_ADMIN">Administrador</option>
           </select>
         </div>
         <div class="col-span-1 sm:col-span-2 lg:col-span-1">
           <button type="submit" [disabled]="newUserForm.invalid" 
-                  class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded shadow-md disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed transition-all transform active:scale-95">
+                  class="w-full bg-slate-800 dark:bg-teal-600 hover:bg-slate-900 dark:hover:bg-teal-500 text-white font-bold py-2.5 px-4 rounded shadow-md transition-all">
             Guardar
           </button>
         </div>
       </form>
     </div>
     
-    <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-        <h2 class="text-lg font-semibold text-slate-800">Lista de Usuarios Registrados</h2>
+    <div class="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden transition-colors">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/30">
+        <h2 class="text-lg font-semibold text-slate-800 dark:text-white">Lista de Usuarios Registrados</h2>
         <span class="text-xs font-medium text-slate-400 uppercase tracking-widest">Total: {{ users.length }}</span>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="min-w-full bg-white text-sm">
-          <thead class="bg-slate-100 text-slate-600">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400">
             <tr>
-              <th class="py-3 px-6 text-left font-bold uppercase text-[11px] tracking-wider">ID</th>
-              <th class="py-3 px-6 text-left font-bold uppercase text-[11px] tracking-wider">Usuario</th>
-              <th class="py-3 px-6 text-left font-bold uppercase text-[11px] tracking-wider hidden sm:table-cell">Nombre</th>
-              <th class="py-3 px-6 text-left font-bold uppercase text-[11px] tracking-wider">Rol</th>
-              <th class="py-3 px-6 text-center font-bold uppercase text-[11px] tracking-wider">Acciones</th>
+              <th class="py-3 px-6 text-left font-bold uppercase text-[11px]">ID</th>
+              <th class="py-3 px-6 text-left font-bold uppercase text-[11px]">Usuario</th>
+              <th class="py-3 px-6 text-left font-bold uppercase text-[11px] hidden sm:table-cell">Nombre</th>
+              <th class="py-3 px-6 text-left font-bold uppercase text-[11px]">Rol</th>
+              <th class="py-3 px-6 text-center font-bold uppercase text-[11px]">Acciones</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr *ngFor="let u of users" class="hover:bg-teal-50/30 transition-colors">
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+            <tr *ngFor="let u of users" class="hover:bg-teal-50/30 dark:hover:bg-teal-900/10 transition-colors">
               <td class="py-4 px-6 text-slate-400 font-mono text-xs whitespace-nowrap">#{{ u.id }}</td>
-              <td class="py-4 px-6 font-medium text-slate-800 whitespace-nowrap">{{ u.email }}</td>
-              <td class="py-4 px-6 text-slate-600 hidden sm:table-cell whitespace-nowrap">{{ u.nombre || 'Sin nombre' }}</td>
+              <td class="py-4 px-6 font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">{{ u.email }}</td>
+              <td class="py-4 px-6 text-slate-600 dark:text-slate-400 hidden sm:table-cell whitespace-nowrap">{{ u.nombre || 'Sin nombre' }}</td>
               <td class="py-4 px-6 whitespace-nowrap">
                 <span class="text-[10px] font-black px-2.5 py-1 rounded border uppercase tracking-tighter"
                       [ngClass]="{
-                        'bg-slate-800 text-white border-slate-800': u.roles.includes('ROLE_ADMIN'), 
-                        'bg-teal-50 text-teal-700 border-teal-200': !u.roles.includes('ROLE_ADMIN')
+                        'bg-slate-800 text-white dark:bg-teal-600 dark:border-teal-500': u.roles.includes('ROLE_ADMIN'), 
+                        'bg-teal-50 text-teal-700 border-teal-200 dark:bg-slate-700 dark:text-teal-400 dark:border-slate-600': !u.roles.includes('ROLE_ADMIN')
                       }">
                   {{ u.roles.includes('ROLE_ADMIN') ? 'ADMIN' : 'USUARIO' }}
                 </span>
               </td>
-              <td class="py-4 px-6 text-center whitespace-nowrap">
-                <button (click)="resetPassword(u.id)" 
-                        class="border-2 border-slate-200 text-slate-700 hover:bg-slate-800 hover:text-white hover:border-slate-800 px-3 py-1.5 rounded-md text-xs font-bold transition-all shadow-sm flex items-center gap-2 mx-auto">
-                  <span>🔑</span> <span class="hidden md:inline">Resetear Password</span><span class="md:hidden">Reset</span>
+              <td class="py-4 px-6 text-center whitespace-nowrap flex justify-center gap-2">
+                <button (click)="resetPassword(u.id)" class="border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-800 dark:hover:bg-teal-600 hover:text-white px-3 py-1.5 rounded-md text-xs font-bold transition-all shadow-sm">
+                  <span>🔑</span>
+                </button>
+                <button (click)="eliminarUsuario(u.id)" class="border-2 border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-md text-xs font-bold transition-all shadow-sm">
+                  <span>🗑️</span>
                 </button>
               </td>
             </tr>
           </tbody>
         </table>
-
-        <div *ngIf="users.length === 0" class="p-12 text-center bg-white">
-          <p class="mt-4 text-slate-500 font-medium">Sincronizando con la base de datos...</p>
-        </div>
       </div>
     </div>
-
   </div>
 </section>

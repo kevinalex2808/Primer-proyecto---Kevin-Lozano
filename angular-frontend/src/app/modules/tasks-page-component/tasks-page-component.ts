@@ -1,16 +1,13 @@
-import { Component, ViewChild } from '@angular/core'; 
+import { Component, ViewChild, inject } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
 import { BackToLandingButtonComponent } from '../../shared/components/back-to-landing-button/back-to-landing-button';
 import { Footer } from '../../shared/components/footer/footer';
-import { PageTitleComponent } from '../../shared/components/page-title/page-title';
 import { TaskFormComponent } from './components/task-form-component/task-form-component';
 import { TaskListComponent } from './components/task-list-component/task-list-component';
 import { TaskFiltersComponent } from './components/task-filters-component/task-filters-component';
 
 import { TaskApiService } from '../../shared/services/task-api';
-import { TaskPayload } from '../../shared/interfaces/tasks';
-
-// 1. IMPORTAMOS EL SERVICIO DE TOASTS
+import { TaskPayload, Task } from '../../shared/interfaces/tasks'; 
 import { ToastService } from '../../shared/services/toast';
 
 @Component({
@@ -19,56 +16,71 @@ import { ToastService } from '../../shared/services/toast';
   imports: [
     CommonModule, 
     BackToLandingButtonComponent, 
-    Footer, 
-    PageTitleComponent, 
+    Footer,  
     TaskFormComponent,
     TaskListComponent,
-    TaskFiltersComponent 
+    TaskFiltersComponent, 
   ],
   templateUrl: './tasks-page-component.html'
 })
 export class TasksPageComponent {
   
   @ViewChild(TaskListComponent) list?: TaskListComponent;
+  @ViewChild(TaskFormComponent) formComponent?: TaskFormComponent;
 
-  // 2. AÑADIMOS EL TOAST AL CONSTRUCTOR (para que Angular nos lo inyecte)
-  constructor(
-    private readonly api: TaskApiService,
-    private readonly toast: ToastService 
-  ) {}
+  private readonly api = inject(TaskApiService);
+  private readonly toast = inject(ToastService);
 
-  onTaskSubmitted(payload: TaskPayload) {
-    console.log("⏳ Enviando tarea a Symfony...", payload);
 
-    this.api.createTask(payload).subscribe({
-      next: () => {
-        // 3. ¡LANZAMOS EL MENSAJE DE ÉXITO VERDE!
-        this.toast.success('¡Tarea guardada con éxito!');
-        
-        this.list?.loadTasks(); 
-      },
-      error: (err) => {
-        // 4. ¡LANZAMOS EL MENSAJE DE ERROR ROJO SI FALLA!
-        this.toast.error('Error al guardar la tarea');
-        console.error("❌ Error al guardar la tarea:", err);
-      }
-    });
+  onEditRequested(tarea: Task) {
+    this.formComponent?.cargarTarea(tarea);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // 👇 AQUÍ ESTÁ EL CAMBIO PARA LOS COLORES AZUL Y NARANJA
-  onFiltersApply(f: { q?: string; estado?: 'pendiente' | 'en progreso' | 'completada'; fechaDesde?: string | null; fechaHasta?: string | null }) {
-    console.log("🔍 Aplicando filtros:", f);
-    
-    // Si el usuario escribió algo en el buscador, lanzamos un toast azul (Info)
-    if (f.q) {
-      this.toast.info(`Buscando: "${f.q}"...`);
-    } 
-    // Si aplicó filtros pero sin texto, lanzamos uno naranja (Warning)
-    else if (f.estado) {
-      this.toast.warning(`Filtrando por estado: ${f.estado}`);
+  onTaskSubmitted(payload: any) {
+    // 1. Limpiamos el ID si es null para que no moleste al servidor
+    const { id, ...datos } = payload;
+
+    // 2. Truco para la fecha: Le añadimos la hora final del día 
+    // para que el servidor no diga que la fecha es "anterior a ahora"
+    if (datos.fechaLimite) {
+      datos.fechaLimite = `${datos.fechaLimite}T23:59:59`;
     }
 
-    // Le decimos a la lista que se recargue con los filtros aplicados
+    if (id) {
+      // ACTUALIZAR (PUT)
+      this.api.updateTask(id, datos).subscribe({
+        next: () => {
+          this.toast.success('¡Tarea actualizada!');
+          this.list?.loadTasks();
+          this.formComponent?.resetearFormulario();
+        },
+        error: () => this.toast.error('Error al actualizar')
+      });
+    } else {
+      // CREAR (POST)
+      this.api.createTask(datos).subscribe({
+        next: () => {
+          this.toast.success('¡Tarea creada con éxito!');
+          this.list?.loadTasks();
+          this.formComponent?.resetearFormulario();
+        },
+        error: (err) => {
+          // Si sigue fallando, aquí veremos el porqué real
+          const detalle = err.error?.detail || 'Error en el servidor';
+          this.toast.error(detalle);
+          console.error("❌ Error completo:", err.error);
+        }
+      });
+    }
+  }
+
+  onFiltersApply(f: { q?: string; estado?: 'pendiente' | 'en progreso' | 'completada'; }) {
+    if (f.q) {
+      this.toast.info(`Buscando: "${f.q}"...`);
+    } else if (f.estado) {
+      this.toast.warning(`Filtrando por: ${f.estado}`);
+    }
     this.list?.loadTasks({ q: f.q, estado: f.estado });
   }
 }

@@ -1,47 +1,78 @@
-<section class="mt-10">
+<section class="p-1 transition-colors">
   
   @if ((loading$ | async)) {
-    <div class="flex justify-center py-8">
-      <p class="text-slate-500 font-medium animate-pulse">Cargando tareas...</p>
+    <div class="flex flex-col items-center justify-center py-12">
+      <div class="w-8 h-8 border-4 border-slate-200 dark:border-slate-800 border-t-slate-600 dark:border-t-teal-500 rounded-full animate-spin"></div>
+      <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mt-4">Sincronizando tareas...</p>
     </div>
   }
 
   @if ((error$ | async); as err) {
-    <div class="rounded-lg bg-red-50 p-4 mb-6 border border-red-200">
-      <p class="text-red-600 text-sm font-semibold text-center">{{ err }}</p>
+    <div class="rounded-md bg-red-50 dark:bg-red-900/20 p-4 mb-6 border border-red-200 dark:border-red-800 flex items-center gap-3">
+      <svg class="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+      </svg>
+      <p class="text-red-600 dark:text-red-400 text-xs font-bold uppercase tracking-wide">{{ err }}</p>
     </div>
   }
 
   @if ((tasks$ | async); as tasks) {
     
-    @if (!tasks.length) {
-      <div class="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-        <p class="text-slate-500 font-medium">Aún no tienes tareas creadas.</p>
-        <p class="text-sm text-slate-400 mt-1">¡Anímate a añadir la primera arriba!</p>
+    @if (!tasks.length && !(loading$ | async)) {
+      <div class="text-center py-16 bg-slate-50/50 dark:bg-slate-900/50 rounded-lg border-2 border-dashed border-slate-200 dark:border-slate-700">
+        <p class="text-slate-400 dark:text-slate-500 font-medium">No se encontraron tareas en esta categoría</p>
       </div>
     }
 
     @if (tasks.length) {
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         
-        <article *ngFor="let t of tasks" class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
-          <h3 class="text-lg font-semibold text-slate-900">{{ t.titulo }}</h3>
+        <article *ngFor="let t of tasks" class="group relative rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm hover:border-slate-300 dark:hover:border-slate-500 hover:shadow-md transition-all">
           
-          <p class="text-sm text-slate-600 mt-2">
-            Estado:
-            <span class="font-semibold capitalize"
-                  [class.text-blue-600]="t.estado === 'en progreso'"
-                  [class.text-emerald-600]="t.estado === 'completada'"
-                  [class.text-amber-600]="t.estado === 'pendiente'">
+          <div class="absolute top-3 right-3 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button (click)="onEdit(t)" title="Editar tarea"
+                    class="p-1.5 rounded bg-slate-50 dark:bg-slate-900 text-slate-400 dark:text-slate-500 hover:bg-slate-600 dark:hover:bg-teal-600 hover:text-white transition-colors border border-slate-200 dark:border-slate-700">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+              </svg>
+            </button>
+            <button (click)="onDelete(t.id)" title="Borrar tarea"
+                    class="p-1.5 rounded bg-red-50 dark:bg-red-900/20 text-red-400 dark:text-red-500 hover:bg-red-600 hover:text-white transition-colors border border-red-100 dark:border-red-900">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex justify-between items-start mb-3 pr-14">
+            <h3 class="text-base font-bold text-slate-800 dark:text-white leading-tight transition-colors">{{ t.titulo }}</h3>
+          </div>
+
+          <div class="mb-4">
+            <span class="text-[10px] font-black px-2.5 py-1 rounded border uppercase tracking-tighter transition-colors"
+                  [ngClass]="{
+                    'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800': t.estado === 'en progreso', 
+                    'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800': t.estado === 'completada',
+                    'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800': t.estado === 'pendiente'
+                  }">
               {{ t.estado }}
             </span>
-          </p>
+          </div>
           
-            <p class="text-sm text-slate-500 mt-1">
-                Fecha límite: {{ t.fechaLimite ? (t.fechaLimite | date:'dd/MM/yyyy') : 'Sin fecha definida' }}
+          <p *ngIf="t.descripcion" class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-4 leading-relaxed transition-colors">
+            {{ t.descripcion }}
+          </p>
+
+          <div class="flex items-center gap-2 mt-auto pt-4 border-t border-slate-50 dark:border-slate-700 transition-colors">
+            <svg class="w-4 h-4 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 3h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 3h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 3h.008v.008H7.5v-.008zM14.25 15h.008v.008h-.008V15zm0 3h.008v.008h-.008v-.008zM16.5 15h.008v.008H16.5V15zm0 3h.008v.008H16.5v-.008z" />
+            </svg>
+            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tight transition-colors">
+              {{ t.fechaLimite ? (t.fechaLimite | date:'dd/MM/yyyy':'UTC') : 'Sin límite' }}
             </p>
+          </div>
+
         </article>
-        
       </div>
     }
   }

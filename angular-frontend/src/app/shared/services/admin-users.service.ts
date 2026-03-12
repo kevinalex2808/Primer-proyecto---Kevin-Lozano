@@ -31,4 +31,9 @@ export class AdminUsersApiService {
   resetPassword(id: number): Observable<{ password_temporal: string }> {
     return this.http.post<{ password_temporal: string }>(`${this.API}/${id}/reset-password`, {});
   }
+
+  // 4. Eliminar un usuario (¡La pieza que faltaba!)
+  deleteUser(id: number): Observable<any> {
+    return this.http.delete(`${this.API}/${id}`);
+  }
 }

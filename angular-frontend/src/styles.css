@@ -1,3 +1,18 @@
+/* Importamos la fuente Inter */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    /* bg-surface es tu #f8fafc, dark:bg-slate-900 es el negro pizarra */
+    @apply font-sans text-slate-800 bg-surface dark:bg-slate-900 dark:text-slate-100 antialiased transition-colors duration-300;
+  }
+
+  /* Transición suave para todos los elementos que cambien de color */
+  * {
+    @apply transition-colors duration-300 ease-in-out;
+  }
+}

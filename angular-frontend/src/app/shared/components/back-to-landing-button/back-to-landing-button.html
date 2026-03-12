@@ -1,16 +1,25 @@
- <a routerLink="/"
-       class="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700">
-     <svg xmlns="http://www.w3.org/2000/svg"
-           fill="none"
-           viewBox="0 0 24 24"
-           stroke-width="2"
-           stroke="currentColor"
-           class="h-4 w-4">
-       <path stroke-linecap="round"
-             stroke-linejoin="round"
-             d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-     </svg>
-     Volver a inicio
- </a>
+    <a routerLink="/" 
+   class="group inline-flex items-center gap-2 px-4 py-1.5 
+          /* 💡 Minimalismo base */
+          bg-white dark:bg-slate-800/40 
+          border border-slate-200 dark:border-teal-500/30 
+          text-slate-500 dark:text-teal-400
+          
+          /* 💡 Efectos Hover Pro */
+          hover:border-slate-400 dark:hover:border-teal-400 
+          hover:text-slate-900 dark:hover:text-white 
+          dark:hover:bg-teal-600
+          
+          /* 💡 Estética: Pill-shape, letra mini y tracking ancho */
+          rounded-full text-[10px] font-black uppercase tracking-[0.2em] 
+          transition-all duration-300 shadow-sm active:scale-95">
+  
+  <svg class="w-3.5 h-3.5 transform transition-transform group-hover:-translate-x-1" 
+       fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+  </svg>
+
+  <span>Inicio</span>
+</a>
 
 

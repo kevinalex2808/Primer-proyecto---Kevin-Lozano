@@ -1,6 +1,9 @@
-import { Component, OnInit, EventEmitter, Output } from "@angular/core";
+import { Component, OnInit, EventEmitter, Output, inject } from "@angular/core";
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { CommonModule } from "@angular/common";
+import { Task } from "../../../../shared/interfaces/tasks";
+// 👇 1. Importamos el servicio 
+import { NotificationService } from "../../../../shared/services/notification.service";
 
 @Component({
   selector: "app-task-form-component",
@@ -10,30 +13,74 @@ import { CommonModule } from "@angular/common";
 })
 export class TaskFormComponent implements OnInit {
   form!: FormGroup;
+  public idTareaEditando: number | null = null;
 
-  // Definimos el Output para enviar los datos al componente padre
   @Output() submitted = new EventEmitter<any>();
+
+  // 👇 2. Inyectamos el servicio para poder usarlo en este componente
+  private readonly notificationService = inject(NotificationService);
 
   constructor(private readonly fb: FormBuilder) {}
 
+  // 1. Función para obtener "HOY" local
+  private getFechaLocalHoy(): string {
+    const fecha = new Date();
+    const offset = fecha.getTimezoneOffset();
+    const fechaLocal = new Date(fecha.getTime() - (offset * 60 * 1000));
+    return fechaLocal.toISOString().split('T')[0];
+  }
+
   ngOnInit(): void {
-    // Creamos el grupo con las reglas de validación
     this.form = this.fb.group({
       titulo: ["", [Validators.required, Validators.minLength(3)]],
       descripcion: ["", [Validators.maxLength(500)]],
       estado: ["pendiente", [Validators.required]],
-      fechaLimite: [null],
+      fechaLimite: [this.getFechaLocalHoy(), [Validators.required]],
     });
   }
 
-  // Método para procesar el envío del formulario
+  // 2. FUNCIÓN QUE EL PADRE NECESITA
+  public resetearFormulario(): void {
+    this.idTareaEditando = null;
+    this.form.reset({ 
+      estado: 'pendiente',
+      fechaLimite: this.getFechaLocalHoy() 
+    });
+  }
+
+  public cargarTarea(tarea: Task): void {
+    this.idTareaEditando = tarea.id;
+    this.form.patchValue({
+      titulo: tarea.titulo,
+      descripcion: tarea.descripcion,
+      estado: tarea.estado,
+      fechaLimite: tarea.fechaLimite 
+        ? new Date(tarea.fechaLimite).toISOString().split('T')[0] 
+        : this.getFechaLocalHoy()
+    });
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
-      // Si es inválido, marcamos todo como "tocado" para que salten los errores
       this.form.markAllAsTouched();
       return;
     }
-    // Si es válido, emitimos los valores reales
-    this.submitted.emit(this.form.getRawValue());
+
+    const data = {
+      ...this.form.getRawValue(),
+      id: this.idTareaEditando
+    };
+
+    console.log("🚀 Enviando datos:", data);
+
+    // 👇 3. ¡LA MAGIA AQUÍ! 
+    // Detectamos si es una edición o una creación para dar un mensaje más preciso
+    const accion = this.idTareaEditando ? 'actualizada' : 'creada';
+    this.notificationService.agregar(`✅ Tarea ${accion}: ${data.titulo}`);
+
+    this.submitted.emit(data);
+    
+    // Al usar resetearFormulario() aquí, el código queda más limpio
+    this.resetearFormulario();
   }
 }
