@@ -107,4 +107,34 @@ class TareaRepository extends ServiceEntityRepository
     }
 
     //    }
+
+    /**
+     * Obtiene estadísticas de tareas para un usuario:
+     * Totales por estado y totales por prioridad.
+     */
+    public function getEstadisticas(int $usuarioId): array
+    {
+        // 1. Contamos por Estado
+        $porEstado = $this->createQueryBuilder('t')
+            ->select('t.estado, COUNT(t.id) as total')
+            ->andWhere('t.usuario = :usuarioId')
+            ->setParameter('usuarioId', $usuarioId)
+            ->groupBy('t.estado')
+            ->getQuery()
+            ->getResult();
+
+        // 2. Contamos por Prioridad
+        $porPrioridad = $this->createQueryBuilder('t')
+            ->select('t.prioridad, COUNT(t.id) as total')
+            ->andWhere('t.usuario = :usuarioId')
+            ->setParameter('usuarioId', $usuarioId)
+            ->groupBy('t.prioridad')
+            ->getQuery()
+            ->getResult();
+
+        return [
+            'estados' => $porEstado,
+            'prioridades' => $porPrioridad
+        ];
+    }
 }

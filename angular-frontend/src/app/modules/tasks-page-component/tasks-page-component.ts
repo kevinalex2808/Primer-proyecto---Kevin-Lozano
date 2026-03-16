@@ -1,4 +1,4 @@
-import { Component, ViewChild, inject } from '@angular/core'; 
+import { Component, ViewChild, inject, OnInit } from '@angular/core'; // Añadimos OnInit
 import { CommonModule } from '@angular/common';
 import { BackToLandingButtonComponent } from '../../shared/components/back-to-landing-button/back-to-landing-button';
 import { Footer } from '../../shared/components/footer/footer';
@@ -23,7 +23,7 @@ import { ToastService } from '../../shared/services/toast';
   ],
   templateUrl: './tasks-page-component.html'
 })
-export class TasksPageComponent {
+export class TasksPageComponent implements OnInit { // Implementamos OnInit para ejecutar código al arrancar
   
   @ViewChild(TaskListComponent) list?: TaskListComponent;
   @ViewChild(TaskFormComponent) formComponent?: TaskFormComponent;
@@ -31,50 +31,80 @@ export class TasksPageComponent {
   private readonly api = inject(TaskApiService);
   private readonly toast = inject(ToastService);
 
+  // Variable para almacenar los contadores que vienen del Backend
+  // La inicializamos con arrays vacíos para evitar errores en el HTML antes de recibir los datos
+  stats: any = { estados: [], prioridades: [] };
 
-  onEditRequested(tarea: Task) {
-    this.formComponent?.cargarTarea(tarea);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  /**
+   * Se ejecuta automáticamente cuando el componente se carga por primera vez
+   */
+  ngOnInit(): void {
+    this.cargarStats();
   }
 
+  /**
+   * Llama al servicio para obtener los conteos actualizados de tareas
+   */
+  cargarStats(): void {
+    this.api.getStats().subscribe({
+      next: (data) => {
+        this.stats = data;
+        console.log('Estadísticas cargadas:', data);
+      },
+      error: () => console.error('No se pudieron cargar las estadísticas')
+    });
+  }
+
+  /**
+   * Prepara el formulario para editar una tarea existente
+   */
+  onEditRequested(tarea: Task) {
+    this.formComponent?.cargarTarea(tarea);
+    window.scrollTo({ top: 0, behavior: 'smooth' }); // Sube arriba suavemente para ver el formulario
+  }
+
+  /**
+   * Gestiona el envío del formulario (tanto para crear como para editar)
+   */
   onTaskSubmitted(payload: any) {
-    // 1. Limpiamos el ID si es null para que no moleste al servidor
     const { id, ...datos } = payload;
 
-    // 2. Truco para la fecha: Le añadimos la hora final del día 
-    // para que el servidor no diga que la fecha es "anterior a ahora"
+    // Ajuste de fecha para que el backend no rechace por zona horaria
     if (datos.fechaLimite) {
       datos.fechaLimite = `${datos.fechaLimite}T23:59:59`;
     }
 
     if (id) {
-      // ACTUALIZAR (PUT)
+      // CASO: ACTUALIZAR TAREA
       this.api.updateTask(id, datos).subscribe({
         next: () => {
           this.toast.success('¡Tarea actualizada!');
-          this.list?.loadTasks();
+          this.list?.loadTasks();         // Recarga la lista visual
           this.formComponent?.resetearFormulario();
+          this.cargarStats();             // 👈 IMPORTANTE: Recarga los números del widget
         },
         error: () => this.toast.error('Error al actualizar')
       });
     } else {
-      // CREAR (POST)
+      // CASO: CREAR NUEVA TAREA
       this.api.createTask(datos).subscribe({
         next: () => {
           this.toast.success('¡Tarea creada con éxito!');
-          this.list?.loadTasks();
+          this.list?.loadTasks();         // Recarga la lista visual
           this.formComponent?.resetearFormulario();
+          this.cargarStats();             // 👈 IMPORTANTE: Recarga los números del widget
         },
         error: (err) => {
-          // Si sigue fallando, aquí veremos el porqué real
           const detalle = err.error?.detail || 'Error en el servidor';
           this.toast.error(detalle);
-          console.error("❌ Error completo:", err.error);
         }
       });
     }
   }
 
+  /**
+   * Se activa cuando el usuario pulsa en "Aplicar filtros"
+   */
   onFiltersApply(f: { q?: string; estado?: 'pendiente' | 'en progreso' | 'completada'; }) {
     if (f.q) {
       this.toast.info(`Buscando: "${f.q}"...`);
@@ -82,5 +112,14 @@ export class TasksPageComponent {
       this.toast.warning(`Filtrando por: ${f.estado}`);
     }
     this.list?.loadTasks({ q: f.q, estado: f.estado });
+    // Nota: Aquí no recargamos stats porque queremos ver los números totales globales
+  }
+
+  /**
+   * Llama al servicio para generar y descargar el archivo CSV
+   */
+  exportarTareas() {
+    this.toast.info('Generando archivo CSV...');
+    this.api.exportarCsv();
   }
 }
