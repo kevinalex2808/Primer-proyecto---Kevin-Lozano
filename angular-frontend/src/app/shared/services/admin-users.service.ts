@@ -7,6 +7,7 @@ export interface AdminUser {
   id: number;
   email: string;
   nombre?: string;
+  apellidos?: string;
   roles: string[];
 }
 

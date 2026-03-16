@@ -1,4 +1,4 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, inject, OnInit } from '@angular/core'; // 👈 Añadido OnInit
 import { Router, RouterOutlet } from '@angular/router';
 import { ToastComponent } from './shared/components/toast/toast'; 
 import { NavbarComponent } from './shared/components/navbar/navbar'; 
@@ -24,7 +24,7 @@ template: `
   </div>
 `,
 })
-export class AppComponent {
+export class AppComponent implements OnInit { // 👈 Añadido implements OnInit
   
   // Inyectamos el router y el servicio de notificaciones
   private router = inject(Router);
@@ -35,7 +35,7 @@ export class AppComponent {
   // 💡 Tiempo oficial de inactividad: 15 minutos (15 * 60 * 1000 milisegundos)
   private readonly TIEMPO_MAXIMO = 15 * 60 * 1000; 
 
-  // 👇 1. AL ARRANCAR LA APP
+  // 👇 1. AL ARRANCAR LA APP (Autenticación)
   constructor(private readonly authStore: AuthStore) {
     if (this.authStore.token()) {
       this.authStore.loadMe().subscribe({
@@ -44,11 +44,37 @@ export class AppComponent {
       });
     }
 
-    // Arrancamos el vigilante
+    // Arrancamos el vigilante de inactividad
     this.reiniciarTemporizador();
   }
 
-  // 👇 2. LOS DETECTIVES SILENCIOSOS
+  // 👇 2. AL CARGAR LA PANTALLA (Tema Oscuro/Claro)
+  ngOnInit() {
+    this.inicializarTema();
+  }
+
+  private inicializarTema() {
+    // Miramos si el usuario ya eligió un tema antes
+    const temaGuardado = localStorage.getItem('tema_app');
+
+    if (temaGuardado === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else if (temaGuardado === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
+      // Si es la primera vez, leemos la mente de su Sistema Operativo 🧠
+      const prefiereOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (prefiereOscuro) {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('tema_app', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('tema_app', 'light');
+      }
+    }
+  }
+
+  // 👇 3. LOS DETECTIVES SILENCIOSOS (Inactividad)
   @HostListener('window:mousemove')
   @HostListener('window:keydown')
   @HostListener('window:click')
@@ -67,7 +93,7 @@ export class AppComponent {
     }, this.TIEMPO_MAXIMO); 
   }
 
-  // 👇 3. LA GUILLOTINA
+  // 👇 4. LA GUILLOTINA
   private cerrarSesionPorInactividad() {
     this.authStore.clearSession(); // Borramos sesión local
     this.toast.warning('⏳ Tu sesión ha expirado por inactividad. Vuelve a iniciar sesión.'); 
