@@ -11,20 +11,16 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class TareaManager
 {
-    /**
-     * Estados permitidos; evita repetir strings mágicos por toda la aplicación.
-     */
     private const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'completada'];
+    // 1. Añadimos las prioridades válidas
+    private const PRIORIDADES_VALIDAS = ['baja', 'media', 'alta'];
 
     public function __construct(
-        private readonly TareaRepository $tareaRepository,      // reutilizamos las consultas personalizadas
-        private readonly EntityManagerInterface $entityManager  // coordina los INSERT/UPDATE/DELETE
+        private readonly TareaRepository $tareaRepository,
+        private readonly EntityManagerInterface $entityManager
     ) {
     }
 
-    /**
-     * Devuelve las tareas del usuario aplicando filtros opcionales (estado y texto).
-     */
     public function listarPorUsuario(int $usuarioId, array $filtros = []): array
     {
         return $this->tareaRepository->buscarPorFiltros(
@@ -34,13 +30,12 @@ class TareaManager
         );
     }
 
-    /**
-     * Crea una nueva tarea y la persiste en base de datos.
-     */
     public function crear(array $payload, Usuario $usuario): Tarea
     {
-        $titulo = $payload['titulo'] ?? null;           // título obligatorio
-        $estado = $payload['estado'] ?? 'pendiente';    // valor por defecto cuando no llega del cliente
+        $titulo = $payload['titulo'] ?? null;
+        $estado = $payload['estado'] ?? 'pendiente';
+        // 2. Recogemos la prioridad (por defecto 'media')
+        $prioridad = $payload['prioridad'] ?? 'media';
 
         if (!$titulo) {
             throw new BadRequestHttpException('El título es obligatorio.');
@@ -50,28 +45,30 @@ class TareaManager
             throw new BadRequestHttpException('Estado no válido.');
         }
 
+        // 3. Validamos que no nos cuelen una prioridad inventada
+        if (!in_array($prioridad, self::PRIORIDADES_VALIDAS, true)) {
+            throw new BadRequestHttpException('Prioridad no válida.');
+        }
+
         $tarea = (new Tarea())
             ->setTitulo($titulo)
             ->setDescripcion($payload['descripcion'] ?? null)
             ->setEstado($estado)
+            ->setPrioridad($prioridad) // 4. Guardamos la prioridad en la entidad
             ->setFechaCreacion(new \DateTimeImmutable())
             ->setFechaLimite(isset($payload['fechaLimite']) ? new \DateTime($payload['fechaLimite']) : null)
-            ->setUsuario($usuario); // asociamos la tarea al dueño
+            ->setUsuario($usuario);
 
-            // Con este fragmento, no permitimos que la fecha límite sea en el pasado.
-            if ($tarea->getFechaLimite() && $tarea->getFechaLimite() < new \DateTime()) {
+        if ($tarea->getFechaLimite() && $tarea->getFechaLimite() < new \DateTime()) {
             throw new BadRequestHttpException('La fecha límite no puede ser anterior a hoy.');
         }
 
-        $this->entityManager->persist($tarea); // prepara el INSERT
-        $this->entityManager->flush();         // ejecuta la consulta en la base de datos
+        $this->entityManager->persist($tarea);
+        $this->entityManager->flush();
 
         return $tarea;
     }
 
-    /**
-     * Actualiza los datos principales de una tarea existente.
-     */
     public function actualizar(Tarea $tarea, array $payload): Tarea
     {
         if (isset($payload['titulo']) && $payload['titulo'] === '') {
@@ -82,20 +79,23 @@ class TareaManager
             throw new BadRequestHttpException('Estado no válido.');
         }
 
+        // 5. Validamos la prioridad al actualizar
+        if (isset($payload['prioridad']) && !in_array($payload['prioridad'], self::PRIORIDADES_VALIDAS, true)) {
+            throw new BadRequestHttpException('Prioridad no válida.');
+        }
+
         $tarea
             ->setTitulo($payload['titulo'] ?? $tarea->getTitulo())
             ->setDescripcion($payload['descripcion'] ?? $tarea->getDescripcion())
             ->setEstado($payload['estado'] ?? $tarea->getEstado())
+            ->setPrioridad($payload['prioridad'] ?? $tarea->getPrioridad()) // 6. Actualizamos la prioridad
             ->setFechaLimite(isset($payload['fechaLimite']) ? new \DateTime($payload['fechaLimite']) : $tarea->getFechaLimite());
 
-        $this->entityManager->flush(); // sincroniza los cambios mediante UPDATE
+        $this->entityManager->flush();
 
         return $tarea;
     }
 
-    /**
-     * Cambia únicamente el estado de la tarea.
-     */
     public function cambiarEstado(Tarea $tarea, string $estado): Tarea
     {
         if (!in_array($estado, self::ESTADOS_VALIDOS, true)) {
@@ -108,18 +108,12 @@ class TareaManager
         return $tarea;
     }
 
-    /**
-     * Elimina la tarea de la base de datos.
-     */
     public function eliminar(Tarea $tarea): void
     {
         $this->entityManager->remove($tarea);
         $this->entityManager->flush();
     }
 
-    /**
-     * Garantiza que la tarea existe y pertenece al usuario que hace la petición.
-     */
     public function aseguraPerteneceAUsuario(?Tarea $tarea, int $usuarioId): Tarea
     {
         if (!$tarea || $tarea->getUsuario()?->getId() !== $usuarioId) {
@@ -129,10 +123,6 @@ class TareaManager
         return $tarea;
     }
 
-    /**
-     * Método de acceso rápido para obtener solo las tareas que aún no se han empezado.
-     * Reutiliza la lógica de filtrado general del servicio.
-     */
     public function listarPendientes(int $usuarioId): array
     {
         return $this->listarPorUsuario($usuarioId, ['estado' => 'pendiente']);

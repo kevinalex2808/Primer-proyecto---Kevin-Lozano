@@ -25,6 +25,9 @@ class Tarea
     #[ORM\Column(length: 20)]
     private ?string $estado = null;
 
+    #[ORM\Column(length: 20, options: ['default' => 'media'])]
+    private ?string $prioridad = 'media';
+
     #[ORM\Column]
     private ?\DateTimeImmutable $fechaCreacion = null;
 
@@ -114,6 +117,18 @@ class Tarea
     public function setUsuario(?Usuario $usuario): static
     {
         $this->usuario = $usuario;
+
+        return $this;
+    }
+
+    public function getPrioridad(): ?string
+    {
+        return $this->prioridad;
+    }
+
+    public function setPrioridad(string $prioridad): static
+    {
+        $this->prioridad = $prioridad;
 
         return $this;
     }

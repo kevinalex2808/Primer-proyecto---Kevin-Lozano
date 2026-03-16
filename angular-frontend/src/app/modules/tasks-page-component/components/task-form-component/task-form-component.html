@@ -33,6 +33,16 @@
   </div>
 
   <div class="col-span-1">
+    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Prioridad</label>
+    <select formControlName="prioridad" 
+            class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded text-slate-800 dark:text-white focus:ring-2 focus:ring-slate-600/20 focus:border-slate-600 dark:focus:border-teal-500 focus:outline-none transition-all appearance-none cursor-pointer">
+      <option value="alta">🟥 Alta</option>
+      <option value="media">🟨 Media</option>
+      <option value="baja">🟩 Baja</option>
+    </select>
+  </div>
+
+  <div class="col-span-1 md:col-span-2">
     <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1 ml-1">Fecha límite</label>
     <input type="date" formControlName="fechaLimite" 
            class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded text-slate-800 dark:text-white focus:ring-2 focus:ring-slate-600/20 focus:border-slate-600 dark:focus:border-teal-500 focus:outline-none transition-all" />
