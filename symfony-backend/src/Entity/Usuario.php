@@ -48,6 +48,9 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[Ignore]
     private Collection $tareas;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $foto = null;
+
 public function __construct()
     {
         // Esto asegura que cada vez que crees un usuario, tenga la fecha de hoy
@@ -187,6 +190,18 @@ public function __construct()
                 $tarea->setUsuario(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getFoto(): ?string
+    {
+        return $this->foto;
+    }
+
+    public function setFoto(?string $foto): static
+    {
+        $this->foto = $foto;
 
         return $this;
     }

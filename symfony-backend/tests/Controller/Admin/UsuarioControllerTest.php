@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Tests\Controller;
+namespace App\Tests\Controller\Admin;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-final class Admin/UsuarioControllerTest extends WebTestCase
+final class UsuarioControllerTest extends WebTestCase
 {
     public function testIndex(): void
     {

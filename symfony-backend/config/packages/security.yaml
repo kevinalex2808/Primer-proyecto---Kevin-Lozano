@@ -2,12 +2,14 @@ security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+    
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
         app_user_provider:
             entity:
                 class: App\Entity\Usuario
                 property: email
+                
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
@@ -30,29 +32,22 @@ security:
             provider: app_user_provider 
             jwt: ~   
 
-            # activate different ways to authenticate
-            # https://symfony.com/doc/current/security.html#the-firewall
-
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
-
-    # Easy way to control access for large sections of your site
-    # Note: Only the *first* access control that matches will be used
+    # 👇 ESTA ES LA PARTE CORREGIDA: Symfony lee de arriba hacia abajo (la primera que coincide, gana)
     access_control:
+        # 1. Rutas que NO necesitan token (Públicas)
         - { path: ^/api/admin/users/\d+/reset-password, roles: PUBLIC_ACCESS }
         - { path: ^/api/login, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/register, roles: PUBLIC_ACCESS }
-        - { path: ^/api, roles: ROLE_USER }
-        - { path: ^/api/admin, roles: ROLE_ADMIN }
+        - { path: ^/api/auth/forgot-password, roles: PUBLIC_ACCESS } # 👈 LA NUEVA
+
+        # 2. Rutas que SÍ necesitan token (Privadas)
+        - { path: ^/api/admin, roles: ROLE_ADMIN } # Protegemos el panel de administrador primero
+        - { path: ^/api, roles: ROLE_USER }        # Protegemos el resto de la API para usuarios normales
 
 
 when@test:
     security:
         password_hashers:
-            # By default, password hashers are resource intensive and take time. This is
-            # important to generate secure password hashes. In tests however, secure hashes
-            # are not important, waste resources and increase test times. The following
-            # reduces the work factor to the lowest possible values.
             Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
                 algorithm: auto
                 cost: 4 # Lowest possible value for bcrypt

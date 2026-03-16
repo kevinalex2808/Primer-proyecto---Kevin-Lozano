@@ -1,57 +1,56 @@
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Bienvenido a To-Do App</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        background-color: #f5f7fa;
-        margin: 0;
-        padding: 0;
-      }
-      .container {
-        background-color: #ffffff;
-        padding: 24px;
-        margin: 0 auto;
-        max-width: 640px;
-        border-radius: 8px;
-        border: 1px solid #dde6f2;
-      }
-      .cta {
-        display: inline-block;
-        background-color: #2563eb;
-        color: #ffffff !important;
-        text-decoration: none;
-        padding: 12px 20px;
-        border-radius: 6px;
-        margin-top: 20px;
-      }
-      p {
-        color: #1f2937;
-        line-height: 1.5;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1>¡Hola {{ usuario.nombre }}!</h1>
-      <p>
-        Gracias por registrarte en To-Do App. A partir de ahora podrás organizar tus tareas
-        y compartirlas con tu equipo sin complicaciones.
-      </p>
-      <p>
-        Haz clic en el siguiente botón para acceder a tu panel e iniciar tu primera lista
-        de tareas.
-      </p>
-      <a class="cta" href="{{ frontend_url|default('https://todo-app.local/login') }}">
-        Ir a To-Do App
-      </a>
-      <p style="margin-top:24px;">
-        Si no esperabas este correo, ignóralo. Puedes escribirnos respondiendo a este mensaje si
-        necesitas ayuda.
-      </p>
-      <p style="margin-top:32px;color:#6b7280;">El equipo de To-Do App</p>
-    </div>
-  </body>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenido a TaskMaster</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f1f5f9; padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0;">
+                    
+                    <tr>
+                        <td style="background-color: #0f172a; padding: 40px 30px; text-align: center;">
+                            <h1 style="color: #2dd4bf; margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.5px;">TaskMaster</h1>
+                            <p style="color: #94a3b8; margin: 10px 0 0 0; font-size: 15px;">Productividad al siguiente nivel</p>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="padding: 40px 30px;">
+                            <h2 style="margin: 0 0 20px 0; color: #0f172a; font-size: 24px;">¡Hola, {{ usuario.nombre ?: 'nuevo usuario' }}! 👋</h2>
+                            <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.6; color: #475569;">
+                                Tu cuenta ha sido creada con éxito. Nos hace mucha ilusión darte la bienvenida a <strong>TaskMaster</strong>, tu nuevo centro de operaciones para gestionar proyectos y tareas.
+                            </p>
+                            
+                            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+                                <p style="margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; font-weight: bold; color: #64748b; letter-spacing: 1px;">Detalles de tu cuenta</p>
+                                <p style="margin: 0 0 5px 0; font-size: 15px; color: #334155;"><strong>Email:</strong> {{ usuario.email }}</p>
+                                <p style="margin: 0; font-size: 15px; color: #334155;"><strong>Rol asignado:</strong> {{ 'ROLE_ADMIN' in usuario.roles ? 'Administrador' : 'Usuario Estándar' }}</p>
+                            </div>
+                            
+                            <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td align="center">
+                                        <a href="http://localhost:4200/login" style="display: inline-block; background-color: #0d9488; color: #ffffff; font-size: 16px; font-weight: bold; text-decoration: none; padding: 14px 30px; border-radius: 8px;">Acceder a mi cuenta</a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="background-color: #f8fafc; padding: 30px; text-align: center; border-top: 1px solid #e2e8f0;">
+                            <p style="margin: 0; font-size: 13px; color: #64748b;">¿Tienes alguna duda? Responde a este correo y te ayudaremos.</p>
+                            <p style="margin: 10px 0 0 0; font-size: 12px; color: #94a3b8;">&copy; {{ "now"|date("Y") }} TaskMaster. Todos los derechos reservados.</p>
+                        </td>
+                    </tr>
+                    
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
 </html>

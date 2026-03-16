@@ -2,10 +2,12 @@
 
 namespace App\Controller;
 
-use App\Service\NotificacionUsuario;
-use Psr\Log\LoggerInterface;
 use App\Entity\Usuario;
+use App\Repository\UsuarioRepository; // 👈 Importante para buscar al usuario
+use App\Service\AdministradorUsuarioService; // 👈 Importante para resetear la password
+use App\Service\NotificacionUsuario;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,6 +25,7 @@ final class AuthController extends AbstractController
     ) {
     }
 
+    // --- 1. REGISTRO DE USUARIOS ---
     #[Route('/api/auth/register', name: 'api_auth_register', methods: ['POST'])]
     public function register(Request $request): JsonResponse
     {
@@ -60,24 +63,36 @@ final class AuthController extends AbstractController
         return $this->json(['message' => 'Usuario registrado correctamente']);
     }
 
+    // --- 2. LOGIN (Gestionado por Lexik JWT) ---
     #[Route('/api/login', name: 'api_auth_login', methods: ['POST'])]
-        public function login(): void
+    public function login(): void
     {
-        // Este método nunca debería ejecutarse. El firewall "login"
-        // intercepta la petición y Lexik devuelve el JWT automáticamente.
         throw new \LogicException('El login JWT lo gestiona Lexik.');
     }
 
+    // --- 3. ¿OLVIDASTE TU CONTRASEÑA? (NUEVO) ---
+    #[Route('/api/auth/forgot-password', name: 'api_auth_forgot_password', methods: ['POST'])]
+    public function forgotPassword(
+        Request $request, 
+        UsuarioRepository $usuarioRepository, 
+        AdministradorUsuarioService $adminService
+    ): JsonResponse {
+        
+        $data = json_decode($request->getContent(), true);
+        $email = $data['email'] ?? '';
 
-    #[Route('/api/me', name: 'api_auth_me', methods: ['GET'])]
-    public function me(): JsonResponse
-    {
-        $usuario = $this->getUser();
+        // Buscamos al usuario por su email
+        $usuario = $usuarioRepository->findOneBy(['email' => $email]);
 
+        if ($usuario) {
+            // Reutilizamos el servicio que genera la password temporal y envía el email
+            $adminService->resetearPassword($usuario);
+        }
+
+        // Por seguridad, devolvemos siempre el mismo mensaje (evita que los hackers
+        // sepan qué correos existen en nuestra base de datos).
         return $this->json([
-            'id' => $usuario?->getId(),
-            'email' => $usuario?->getUserIdentifier(),
-            'roles' => $usuario?->getRoles(),
+            'message' => 'Si el correo existe, recibirás una nueva contraseña en breve.'
         ]);
     }
 }

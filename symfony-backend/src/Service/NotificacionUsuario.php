@@ -14,13 +14,15 @@ class NotificacionUsuario
 {
     private const TEMPLATE_BIENVENIDA = 'emails/bienvenida.html.twig';
     private const TEMPLATE_RESET_PASSWORD = 'emails/reset_password.html.twig';
+    private const TEMPLATE_CUENTA_BORRADA = 'emails/cuenta_borrada.html.twig'; // 👈 1. Añadimos la nueva plantilla
 
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly Environment $twig,
         private readonly ?LoggerInterface $logger = null,
-        private readonly string $fromEmail = 'tucorreoprueba@todo-app.local',
-        private readonly string $fromName = 'To-Do App'
+        // 👇 2. Cambiamos el nombre y correo genérico por el de tu proyecto
+        private readonly string $fromEmail = 'noreply@taskmaster.com',
+        private readonly string $fromName = 'TaskMaster'
     ) {
     }
 
@@ -32,7 +34,7 @@ class NotificacionUsuario
 
         return $this->enviarCorreo(
             usuario: $usuario,
-            asunto: 'Bienvenido a To-Do App',
+            asunto: '¡Bienvenido a TaskMaster!', // 👈 Asunto más llamativo
             template: self::TEMPLATE_BIENVENIDA,
             contexto: $context
         );
@@ -47,8 +49,23 @@ class NotificacionUsuario
 
         return $this->enviarCorreo(
             usuario: $usuario,
-            asunto: 'Instrucciones para restablecer tu contraseña',
+            asunto: 'Tus nuevas credenciales de acceso', // 👈 Asunto más profesional
             template: self::TEMPLATE_RESET_PASSWORD,
+            contexto: $context
+        );
+    }
+
+    // 👇 3. NUEVA FUNCIÓN PARA CUANDO EL ADMIN BORRA UNA CUENTA 👇
+    public function enviarCuentaBorrada(Usuario $usuario): bool
+    {
+        $context = [
+            'usuario' => $usuario,
+        ];
+
+        return $this->enviarCorreo(
+            usuario: $usuario,
+            asunto: 'Aviso importante: Tu cuenta ha sido eliminada',
+            template: self::TEMPLATE_CUENTA_BORRADA,
             contexto: $context
         );
     }
