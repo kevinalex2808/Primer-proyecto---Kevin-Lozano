@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\Tarea;
 use App\Entity\Usuario;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -15,6 +16,7 @@ class NotificacionUsuario
     private const TEMPLATE_BIENVENIDA = 'emails/bienvenida.html.twig';
     private const TEMPLATE_RESET_PASSWORD = 'emails/reset_password.html.twig';
     private const TEMPLATE_CUENTA_BORRADA = 'emails/cuenta_borrada.html.twig'; // 👈 1. Añadimos la nueva plantilla
+    private const TEMPLATE_TAREA_URGENTE = 'emails/tarea_urgente.html.twig';
 
     public function __construct(
         private readonly MailerInterface $mailer,
@@ -103,5 +105,37 @@ class NotificacionUsuario
 
             return false;
         }
+    }
+
+    /**
+     * Envía un aviso inmediato para tareas con prioridad ALTA
+     */
+    public function enviarAvisoTareaUrgente(Tarea $tarea): bool
+    {
+        $usuario = $tarea->getUsuario();
+        if (!$usuario) return false;
+
+        return $this->enviarCorreo(
+            usuario: $usuario,
+            asunto: '⚠️ Tarea Urgente: ' . $tarea->getTitulo(),
+            template: self::TEMPLATE_TAREA_URGENTE,
+            contexto: ['usuario' => $usuario, 'tarea' => $tarea]
+        );
+    }
+
+    /**
+     * Envía el recordatorio de vencimiento (el que usa el comando)
+     */
+    public function enviarRecordatorioVencimiento(Tarea $tarea): bool
+    {
+        $usuario = $tarea->getUsuario();
+        if (!$usuario) return false;
+
+        return $this->enviarCorreo(
+            usuario: $usuario,
+            asunto: '⏰ Recordatorio: Tu tarea vence pronto',
+            template: 'emails/recordatorio_vencimiento.html.twig',
+            contexto: ['usuario' => $usuario, 'tarea' => $tarea]
+        );
     }
 }

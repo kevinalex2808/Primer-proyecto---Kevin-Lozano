@@ -97,6 +97,7 @@ export class TasksPageComponent implements OnInit { // Implementamos OnInit para
         error: (err) => {
           const detalle = err.error?.detail || 'Error en el servidor';
           this.toast.error(detalle);
+          console.error("❌ Error completo:", err.error);
         }
       });
     }
@@ -121,5 +122,24 @@ export class TasksPageComponent implements OnInit { // Implementamos OnInit para
   exportarTareas() {
     this.toast.info('Generando archivo CSV...');
     this.api.exportarCsv();
+  }
+
+  /**
+   * Busca en el array 'estados' el objeto cuyo nombre coincida.
+   * Esto soluciona las incongruencias cuando el orden del array cambia.
+   */
+  getEstadoTotal(nombreEstado: string): number {
+    if (!this.stats.estados) return 0;
+    const found = this.stats.estados.find((e: any) => e.estado === nombreEstado);
+    return found ? Number(found.total) : 0;
+  }
+
+  /**
+   * Busca en el array 'prioridades' el objeto cuyo nombre coincida.
+   */
+  getPrioridadTotal(nombrePrioridad: string): number {
+    if (!this.stats.prioridades) return 0;
+    const found = this.stats.prioridades.find((p: any) => p.prioridad === nombrePrioridad);
+    return found ? Number(found.total) : 0;
   }
 }

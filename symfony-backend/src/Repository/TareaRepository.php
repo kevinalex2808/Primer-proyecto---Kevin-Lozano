@@ -39,6 +39,7 @@ class TareaRepository extends ServiceEntityRepository
     //            ->getQuery()
     //            ->getOneOrNullResult()
     //        ;
+
     /**
      * Devuelve todas las tareas de un usuario ordenadas de la más reciente a la más antigua.
      *
@@ -136,5 +137,25 @@ class TareaRepository extends ServiceEntityRepository
             'estados' => $porEstado,
             'prioridades' => $porPrioridad
         ];
+    }
+
+    /**
+     * Busca tareas pendientes de TODOS los usuarios que venzan en el intervalo indicado.
+     * Útil para el comando de recordatorios (Cron Job).
+     */
+    public function findPendientesPorVencerGlobal(\DateInterval $intervalo): array
+    {
+        $ahora = new \DateTime();
+        $fechaLimiteMaxima = (clone $ahora)->add($intervalo);
+
+        return $this->createQueryBuilder('t')
+            ->andWhere('t.estado != :estadoCompletada')
+            ->andWhere('t.fechaLimite BETWEEN :ahora AND :limite')
+            ->setParameter('estadoCompletada', 'completada')
+            ->setParameter('ahora', $ahora)
+            ->setParameter('limite', $fechaLimiteMaxima)
+            ->orderBy('t.fechaLimite', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 }

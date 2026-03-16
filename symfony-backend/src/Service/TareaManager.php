@@ -12,12 +12,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class TareaManager
 {
     private const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'completada'];
-    // 1. Añadimos las prioridades válidas
     private const PRIORIDADES_VALIDAS = ['baja', 'media', 'alta'];
 
     public function __construct(
         private readonly TareaRepository $tareaRepository,
-        private readonly EntityManagerInterface $entityManager
+        private readonly EntityManagerInterface $entityManager,
+        // 👇 1. Inyectamos tu servicio de notificaciones
+        private readonly NotificacionUsuario $notificacionUsuario 
     ) {
     }
 
@@ -34,7 +35,6 @@ class TareaManager
     {
         $titulo = $payload['titulo'] ?? null;
         $estado = $payload['estado'] ?? 'pendiente';
-        // 2. Recogemos la prioridad (por defecto 'media')
         $prioridad = $payload['prioridad'] ?? 'media';
 
         if (!$titulo) {
@@ -45,7 +45,6 @@ class TareaManager
             throw new BadRequestHttpException('Estado no válido.');
         }
 
-        // 3. Validamos que no nos cuelen una prioridad inventada
         if (!in_array($prioridad, self::PRIORIDADES_VALIDAS, true)) {
             throw new BadRequestHttpException('Prioridad no válida.');
         }
@@ -54,7 +53,7 @@ class TareaManager
             ->setTitulo($titulo)
             ->setDescripcion($payload['descripcion'] ?? null)
             ->setEstado($estado)
-            ->setPrioridad($prioridad) // 4. Guardamos la prioridad en la entidad
+            ->setPrioridad($prioridad)
             ->setFechaCreacion(new \DateTimeImmutable())
             ->setFechaLimite(isset($payload['fechaLimite']) ? new \DateTime($payload['fechaLimite']) : null)
             ->setUsuario($usuario);
@@ -65,6 +64,11 @@ class TareaManager
 
         $this->entityManager->persist($tarea);
         $this->entityManager->flush();
+
+        // 👇 2. Disparar email si la tarea nace con prioridad alta
+        if ($tarea->getPrioridad() === 'alta') {
+            $this->notificacionUsuario->enviarAvisoTareaUrgente($tarea);
+        }
 
         return $tarea;
     }
@@ -79,19 +83,26 @@ class TareaManager
             throw new BadRequestHttpException('Estado no válido.');
         }
 
-        // 5. Validamos la prioridad al actualizar
         if (isset($payload['prioridad']) && !in_array($payload['prioridad'], self::PRIORIDADES_VALIDAS, true)) {
             throw new BadRequestHttpException('Prioridad no válida.');
         }
+
+        // Guardamos el estado anterior de la prioridad para comparar
+        $prioridadAnterior = $tarea->getPrioridad();
 
         $tarea
             ->setTitulo($payload['titulo'] ?? $tarea->getTitulo())
             ->setDescripcion($payload['descripcion'] ?? $tarea->getDescripcion())
             ->setEstado($payload['estado'] ?? $tarea->getEstado())
-            ->setPrioridad($payload['prioridad'] ?? $tarea->getPrioridad()) // 6. Actualizamos la prioridad
+            ->setPrioridad($payload['prioridad'] ?? $tarea->getPrioridad())
             ->setFechaLimite(isset($payload['fechaLimite']) ? new \DateTime($payload['fechaLimite']) : $tarea->getFechaLimite());
 
         $this->entityManager->flush();
+
+        // 👇 3. Disparar email si se ha cambiado la prioridad a 'alta' ahora
+        if ($tarea->getPrioridad() === 'alta' && $prioridadAnterior !== 'alta') {
+            $this->notificacionUsuario->enviarAvisoTareaUrgente($tarea);
+        }
 
         return $tarea;
     }

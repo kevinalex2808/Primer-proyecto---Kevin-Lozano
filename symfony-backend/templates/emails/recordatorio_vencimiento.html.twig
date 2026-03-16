@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recordatorio de Tarea</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f1f5f9; padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0;">
+                    
+                    <tr>
+                        <td style="background-color: #0f172a; padding: 30px; text-align: center;">
+                            <h1 style="color: #2dd4bf; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">TaskMaster</h1>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="padding: 40px 30px;">
+                            <h2 style="margin: 0 0 20px 0; color: #0f172a; font-size: 22px;">¡No lo olvides, {{ usuario.nombre ?: 'usuario' }}!</h2>
+                            <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.6; color: #475569;">
+                                Tienes una tarea pendiente que **vence muy pronto**. Te enviamos este recordatorio para ayudarte a organizar tu día.
+                            </p>
+
+                            <div style="background-color: #eff6ff; border-left: 4px solid #3b82f6; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                                <p style="margin: 0 0 5px 0; font-size: 18px; color: #1e40af; font-weight: bold;">{{ tarea.titulo }}</p>
+                                <p style="margin: 0 0 10px 0; font-size: 14px; color: #1e3a8a; opacity: 0.8;">
+                                    {{ tarea.descripcion ?: 'Sin descripción.' }}
+                                </p>
+                                <p style="margin: 0; font-size: 14px; color: #1d4ed8; font-weight: bold;">
+                                    ⏰ Vence el: {{ tarea.fechaLimite|date('d/m/Y') }}
+                                </p>
+                            </div>
+                            
+                            <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td align="center">
+                                        <a href="http://localhost:4200/tasks" style="display: inline-block; background-color: #3b82f6; color: #ffffff; font-size: 15px; font-weight: bold; text-decoration: none; padding: 14px 30px; border-radius: 8px;">Ver mi panel de tareas</a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="background-color: #f8fafc; padding: 30px; text-align: center; border-top: 1px solid #e2e8f0;">
+                            <p style="margin: 0 0 10px 0; font-size: 13px; color: #64748b;">Este es un recordatorio automático de TaskMaster.</p>
+                            <p style="margin: 0; font-size: 12px; color: #94a3b8;">Si ya has completado esta tarea, puedes marcarla como finalizada en la App.</p>
+                        </td>
+                    </tr>
+                    
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
